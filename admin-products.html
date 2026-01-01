@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Product Details - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ================= ADMIN HEADER ================= -->
+<header class="top-banner" style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="logo">SUPER MALL – ADMIN</div>
+  <div>
+    <button class="user-btn" onclick="goAdminHome()">🏠 Dashboard</button>
+    <button class="user-btn" onclick="adminLogout()">🚪 Logout</button>
+  </div>
+</header>
+
+<div class="content-box">
+  <button class="user-btn" onclick="goBack()">← Back</button>
+  <div id="details"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ================= FIREBASE INIT ================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  storageBucket: "YOUR_API_KEY",
+  messagingSenderId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const box = document.getElementById("details");
+
+/* ================= ADMIN AUTH GUARD ================= */
+let AUTH_CHECKED = false;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user || sessionStorage.getItem("ADMIN_MODE") !== "true") {
+    alert("Admin login required");
+    location.href = "admin-login.html";
+    return;
+  }
+
+  // ✅ ADMIN VERIFIED
+  loadDetails(); // OR loadOffers() OR loadDetails()
+});
+
+
+
+/* ================= PRODUCT ID ================= */
+const params = new URLSearchParams(window.location.search);
+const productId = params.get("id");
+
+/* ================= LOAD DETAILS ================= */
+async function loadDetails() {
+  if (!productId) {
+    box.innerHTML = "<p class='error-text'>No product selected.</p>";
+    return;
+  }
+
+  try {
+    const ref = doc(db, "products", productId);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+      box.innerHTML = "<p class='error-text'>Product not found.</p>";
+      return;
+    }
+
+    const data = snap.data();
+
+    box.innerHTML = `
+      <div class="detail-card">
+
+        <img src="${data.thumbnail || ''}" class="detail-img" />
+
+        <h2 class="detail-title">${data.productName || "Unnamed Product"}</h2>
+
+        <div class="detail-section"><strong>💰 Price:</strong> ₹${data.cost || data.price || 0}</div>
+        <div class="detail-section"><strong>📦 Stock:</strong> ${data.stock || 0}</div>
+        <div class="detail-section"><strong>⭐ Rating:</strong> ${data.rating || 0}/5</div>
+        <div class="detail-section"><strong>🏷 Category:</strong> ${data.category || "General"}</div>
+
+        <div class="detail-section"><strong>🧾 Description:</strong><br/>
+          ${data.features || data.description || "No description"}
+        </div>
+
+        <div class="detail-section"><strong>🏬 Shop:</strong> ${data.shopName || "-"}</div>
+        <div class="detail-section"><strong>🏢 Floor:</strong> ${data.floor || "-"}</div>
+        <div class="detail-section"><strong>📍 Location:</strong> ${data.location || "-"}</div>
+
+        <!-- ADMIN ONLY ACTIONS (future ready) -->
+        <div class="action-row">
+          <button class="admin-btn" disabled>✏️ Edit (Coming Soon)</button>
+          <button class="admin-btn" disabled>🗑 Delete (Coming Soon)</button>
+        </div>
+
+      </div>
+    `;
+  } catch (err) {
+    console.error(err);
+    box.innerHTML = "<p class='error-text'>Failed to load product.</p>";
+  }
+}
+
+/* ================= NAVIGATION ================= */
+window.goBack = () => window.history.back();
+
+window.goAdminHome = () => {
+  location.href = "admin.html";
+};
+
+window.adminLogout = () => {
+  signOut(auth).then(() => {
+    location.href = "admin-login.html";
+  });
+};
+</script>
+
+</body>
+</html>

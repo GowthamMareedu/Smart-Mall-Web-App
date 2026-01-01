@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product Details - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-banner" style="display:flex; align-items:center; justify-content:space-between;">
+  <div class="logo">SUPER MALL</div>
+
+  <!-- Cart (hidden by default) -->
+  <button
+    id="cartBtn"
+    class="user-btn"
+    style="display:none"
+    onclick="openCart()"
+  >
+    🛒 Cart (<span id="cartCount">0</span>)
+  </button>
+</header>
+
+<div class="content-box">
+  <!-- Back uses browser history -->
+  <button class="user-btn" onclick="goBack()">← Back</button>
+
+  <div id="details"></div>
+</div>
+
+<script>
+function goBack() {
+  window.history.back();
+}
+
+function openCart() {
+  // Save current page so cart → login → return works
+  localStorage.setItem("redirectAfterLogin", window.location.href);
+  window.location.href = "cart.html";
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ================= FIREBASE INIT ================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  storageBucket: "YOUR_API_KEY",
+  messagingSenderId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+/* ================= STATE ================= */
+let CURRENT_USER = null;
+let CURRENT_PRODUCT = null;
+
+/* ================= AUTH STATE ================= */
+onAuthStateChanged(auth, (user) => {
+  CURRENT_USER = user;
+
+  const cartBtn = document.getElementById("cartBtn");
+
+  if (user) {
+    // ✅ Show cart only for logged-in users
+    cartBtn.style.display = "inline-block";
+    updateCartCount();
+  } else {
+    // ❌ Hide cart for guests
+    cartBtn.style.display = "none";
+  }
+});
+
+/* ================= PRODUCT ID ================= */
+const params = new URLSearchParams(window.location.search);
+const productId = params.get("id");
+const box = document.getElementById("details");
+
+/* ================= CART HELPERS ================= */
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const countEl = document.getElementById("cartCount");
+  if (countEl && CURRENT_USER) {
+    countEl.innerText = getCart().length;
+  }
+}
+
+/* ================= REDIRECT TO LOGIN ================= */
+function redirectToLogin() {
+  localStorage.setItem("redirectAfterLogin", window.location.href);
+  window.location.href = "login.html";
+}
+
+/* ================= ACTIONS ================= */
+window.addToCart = () => {
+  if (!CURRENT_USER) {
+    alert("Please login to add items to cart.");
+    redirectToLogin();
+    return;
+  }
+
+  const cart = getCart();
+  cart.push({
+    productId: CURRENT_PRODUCT.id,
+    name: CURRENT_PRODUCT.name,
+    price: CURRENT_PRODUCT.price,
+    qty: 1
+  });
+
+  saveCart(cart);
+  alert("✅ Product added to cart");
+};
+
+window.buyNow = () => {
+  if (!CURRENT_USER) {
+    alert("Please login to continue.");
+    redirectToLogin();
+    return;
+  }
+
+  saveCart([{
+    productId: CURRENT_PRODUCT.id,
+    name: CURRENT_PRODUCT.name,
+    price: CURRENT_PRODUCT.price,
+    qty: 1
+  }]);
+
+  window.location.href = "checkout.html";
+};
+
+/* ================= LOAD DETAILS ================= */
+async function loadDetails() {
+  if (!productId) {
+    box.innerHTML = "<p class='error-text'>No product selected!</p>";
+    return;
+  }
+
+  try {
+    const ref = doc(db, "products", productId);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+      box.innerHTML = "<p class='error-text'>Product not found in database.</p>";
+      return;
+    }
+
+    const data = snap.data();
+
+    CURRENT_PRODUCT = {
+      id: productId,
+      name: data.productName || "Unnamed Product",
+      price: data.cost || data.price || 0
+    };
+
+    box.innerHTML = `
+      <div class="detail-card">
+
+        <img src="${data.thumbnail || ''}" class="detail-img" alt="${data.productName}" />
+
+        <h2 class="detail-title">${data.productName || "Unnamed Product"}</h2>
+
+        <div class="detail-section"><strong>💰 Price:</strong> ₹${CURRENT_PRODUCT.price}</div>
+        <div class="detail-section"><strong>📦 Stock:</strong> ${data.stock || 0}</div>
+        <div class="detail-section"><strong>⭐ Rating:</strong> ${data.rating || 0}/5</div>
+        <div class="detail-section"><strong>🏷 Category:</strong> ${data.category || "General"}</div>
+        <div class="detail-section"><strong>🧾 Description:</strong><br/>
+          ${data.features || data.description || "No description available"}
+        </div>
+
+        <div class="detail-section"><strong>🏬 Shop:</strong> ${data.shopName || "Not assigned"}</div>
+        <div class="detail-section"><strong>🏢 Mall Floor:</strong> ${data.floor || "Not assigned"}</div>
+        <div class="detail-section"><strong>📍 Location:</strong> ${data.location || "Not assigned"}</div>
+
+        <div class="action-row">
+          <button class="user-btn" onclick="addToCart()">🛒 Add to Cart</button>
+          <button class="admin-btn" onclick="buyNow()">⚡ Buy Now</button>
+        </div>
+
+      </div>
+    `;
+  } catch (err) {
+    box.innerHTML = "<p class='error-text'>Failed to load product details.</p>";
+    console.error(err);
+  }
+}
+
+window.onload = loadDetails;
+</script>
+
+</body>
+</html>

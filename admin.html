@@ -1,0 +1,393 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">ADMIN DASHBOARD</div>
+</header>
+
+<div class="content-box">
+  <button class="admin-btn" onclick="logout()">Logout</button>
+
+  <h2>Create Shop</h2>
+  <div class="form-row">
+    <input id="shopName" placeholder="Shop Name" required />
+    <input id="shopLoc" placeholder="Location" required />
+    <input id="shopFloor" placeholder="Floor" required />
+    <button class="user-btn" onclick="createShop()">Add Shop</button>
+  </div>
+
+  <h2>Manage Offers</h2>
+  <div class="form-row">
+    <input id="offerShop" placeholder="Shop Name" required />
+    <input id="offerText" placeholder="Offer Details" required />
+    <button class="admin-btn" onclick="addOffer()">Add Offer</button>
+  </div>
+
+  <div id="adminLog" class="log-box">Logs will appear here...</div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html> -->
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    html, body {
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">ADMIN DASHBOARD</div>
+</header>
+
+<div class="content-box">
+
+  <!-- NAV -->
+  <div class="top-nav">
+    <button class="admin-btn" onclick="showSection('products')">Products</button>
+    <button class="admin-btn" onclick="showSection('shops')">Shops</button>
+    <button class="admin-btn" onclick="showSection('offers')">Offers</button>
+    <button class="danger-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="productsSection" class="card" style="display:none;">
+    <h2>Products</h2>
+
+    <div class="actions">
+      <button class="user-btn" onclick="viewProducts()">View Products</button>
+    </div>
+
+    <h3>Add Product</h3>
+
+    <div class="grid-2">
+      <input id="pName" placeholder="Product Name" />
+      <input id="pPrice" type="number" placeholder="Price" />
+      <input id="pCategory" placeholder="Category" />
+      <input id="pStock" type="number" placeholder="Stock" />
+      <input id="pImage" placeholder="Image URL" />
+    </div>
+
+    <textarea id="pDesc" placeholder="Description"></textarea>
+
+    <button class="admin-btn" onclick="addProduct()">Add Product</button>
+  </div>
+
+  <!-- SHOPS -->
+  <div id="shopsSection" class="card" style="display:none;">
+    <h2>Shops</h2>
+
+    <div class="actions">
+      <button class="user-btn" onclick="viewShops()">View Shops</button>
+    </div>
+
+    <h3>Add Shop</h3>
+
+    <div class="grid-2">
+      <input id="sName" placeholder="Shop Name" />
+      <input id="sLocation" placeholder="Location" />
+      <input id="sFloor" placeholder="Floor" />
+      <input id="sImage" placeholder="Image URL" />
+    </div>
+
+    <button class="admin-btn" onclick="addShop()">Add Shop</button>
+  </div>
+
+  <!-- OFFERS -->
+  <div id="offersSection" class="card" style="display:none;">
+    <h2>Offers</h2>
+
+    <div class="actions">
+      <button class="user-btn" onclick="viewOffers()">View Offers</button>
+    </div>
+
+    <h3>Add Offer</h3>
+
+    <div class="grid-2">
+      <input id="oShop" placeholder="Shop Name" />
+      <input id="oValid" placeholder="Valid Till (YYYY-MM-DD)" />
+      <input id="oImage" placeholder="Image URL" />
+      <input id="oText" placeholder="Offer Text" />
+    </div>
+
+    <button class="admin-btn" onclick="addOffer()">Add Offer</button>
+  </div>
+
+  <!-- MAINTENANCE -->
+  <div class="card">
+    <h2>Maintenance</h2>
+
+    <div class="form-row">
+      <button class="admin-btn" onclick="goToSeed()">Seed Products</button>
+      <button class="danger-btn" onclick="clearProducts()">Clear Products</button>
+    </div>
+
+    <div class="form-row">
+      <button class="admin-btn" onclick="goToShopSeed()">Seed Shops</button>
+      <button class="danger-btn" onclick="clearShops()">Clear Shops</button>
+    </div>
+
+    <div class="form-row">
+      <button class="admin-btn" onclick="goToOfferSeed()">Seed Offers</button>
+      <button class="danger-btn" onclick="clearOffers()">Clear Offers</button>
+    </div>
+
+    <div class="danger-zone">
+      <button class="danger-btn" onclick="clearAllData()">🚨 Clear ALL Data</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGS (FIXED) -->
+  <div class="card">
+    <h2>Admin Activity Log</h2>
+    <div id="adminLog" class="log-box">
+      Loading logs...
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+let IS_LOGGING_OUT = false;
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, getDocs,
+  deleteDoc, doc, query, orderBy, limit, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {
+  getAuth, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* FIREBASE */
+const app = initializeApp({
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY"
+});
+
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+/* LOCK BACK */
+history.pushState(null,"",location.href);
+history.pushState(null,"",location.href);
+window.onpopstate = () => history.go(1);
+sessionStorage.setItem("ADMIN_MODE","true");
+
+/* AUTH */
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    if (IS_LOGGING_OUT) return;
+    alert("Admin login required");
+    location.href = "admin-login.html";
+    return;
+  }
+  loadAdminLogs();
+});
+
+/* UI */
+window.showSection = sec => {
+  ["products","shops","offers"].forEach(s =>
+    document.getElementById(s+"Section").style.display =
+      s===sec ? "block" : "none"
+  );
+};
+
+/* VIEW */
+window.viewProducts = () => location.href = "admin-products.html";
+window.viewShops = () => location.href = "admin-shops.html";
+window.viewOffers = () => location.href = "admin-offers.html";
+
+/* LOGGING */
+async function writeAdminLog(action, entity, count, details){
+  await addDoc(collection(db,"admin_logs"),{
+    action, entity, count, details,
+    adminEmail: auth.currentUser.email,
+    createdAt: serverTimestamp()
+  });
+}
+
+async function loadAdminLogs(){
+  const q = query(
+    collection(db,"admin_logs"),
+    orderBy("createdAt","desc"),
+    limit(25)
+  );
+
+  const snap = await getDocs(q);
+
+  adminLog.innerText = snap.empty
+    ? "No logs yet."
+    : snap.docs.map(d => {
+        const l = d.data();
+        return `
+${l.action}
+Entity: ${l.entity}
+Count: ${l.count}
+Admin: ${l.adminEmail}
+Time: ${l.createdAt?.toDate().toLocaleString()}
+Details: ${l.details}
+------------------------------------------------------------`;
+      }).join("\n");
+}
+
+/* ADD */
+window.addProduct = async () => {
+  await addDoc(collection(db,"products"),{
+    productName:pName.value,
+    cost:pPrice.value,
+    category:pCategory.value,
+    stock:+pStock.value,
+    thumbnail:pImage.value,
+    features:pDesc.value
+  });
+  await writeAdminLog("ADD_PRODUCT","products",1,pName.value);
+  loadAdminLogs();
+};
+
+window.addShop = async () => {
+  await addDoc(collection(db,"shops"),{
+    shopName:sName.value,
+    location:sLocation.value,
+    floor:sFloor.value,
+    image:sImage.value
+  });
+  await writeAdminLog("ADD_SHOP","shops",1,sName.value);
+  loadAdminLogs();
+};
+
+window.addOffer = async () => {
+  await addDoc(collection(db,"offers"),{
+    offerShop:oShop.value,
+    offerText:oText.value,
+    image:oImage.value,
+    validTill:oValid.value
+  });
+  await writeAdminLog("ADD_OFFER","offers",1,oShop.value);
+  loadAdminLogs();
+};
+
+/* CLEAR */
+window.clearCol = async name => {
+  const snap = await getDocs(collection(db, name));
+
+  if (snap.empty) {
+    // 🔓 Even if data is empty, remove seed lock
+    try {
+      await deleteDoc(doc(db, "seed_status", name));
+      console.log(`🔓 Seed lock removed for ${name}`);
+    } catch (e) {
+      console.warn(`ℹ️ No seed lock found for ${name}`);
+    }
+
+    await writeAdminLog(
+      `CLEAR_${name.toUpperCase()}`,
+      name,
+      0,
+      "No data found, seed lock cleared"
+    );
+    loadAdminLogs();
+    return;
+  }
+
+  let count = 0;
+  for (const d of snap.docs) {
+    await deleteDoc(doc(db, name, d.id));
+    count++;
+  }
+
+  // 🔓 Remove seed lock AFTER delete
+  try {
+    await deleteDoc(doc(db, "seed_status", name));
+    console.log(`🔓 Seed lock removed for ${name}`);
+  } catch (e) {
+    console.warn(`ℹ️ No seed lock found for ${name}`);
+  }
+
+  await writeAdminLog(
+    `CLEAR_${name.toUpperCase()}`,
+    name,
+    count,
+    `Deleted ${count} items and cleared seed lock`
+  );
+
+  loadAdminLogs();
+};
+
+
+window.clearProducts = () => clearCol("products");
+window.clearShops = () => clearCol("shops");
+window.clearOffers = () => clearCol("offers");
+
+window.clearAllData = async () => {
+  if (!confirm("🚨 This will delete EVERYTHING. Continue?")) return;
+
+  let total = 0;
+
+  for (const col of ["products", "shops", "offers"]) {
+    const snap = await getDocs(collection(db, col));
+
+    for (const d of snap.docs) {
+      await deleteDoc(doc(db, col, d.id));
+      total++;
+    }
+
+    // 🔓 Remove seed lock
+    try {
+      await deleteDoc(doc(db, "seed_status", col));
+      console.log(`🔓 Seed lock removed for ${col}`);
+    } catch (e) {
+      console.warn(`ℹ️ No seed lock found for ${col}`);
+    }
+  }
+
+  await writeAdminLog(
+    "CLEAR_ALL",
+    "all",
+    total,
+    `Deleted ${total} items and cleared all seed locks`
+  );
+
+  loadAdminLogs();
+};
+
+
+/* NAV */
+window.logout = async () => {
+  IS_LOGGING_OUT = true;
+  sessionStorage.clear();
+  await signOut(auth);
+  location.href = "index.html";
+};
+
+window.goToSeed = () => location.href="seed.html";
+window.goToShopSeed = () => location.href="shops-seed.html";
+window.goToOfferSeed = () => location.href="offers-seed.html";
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,145 @@
+{
+    "shops" : [
+  {
+    "shopName": "Fresh Mart",
+    "floor": "Ground Floor",
+    "category": "Groceries",
+    "description": "Fresh vegetables, fruits and daily essentials",
+    "image": "https://images.unsplash.com/photo-1542838132-92c53300491e"
+  },
+  {
+    "shopName": "Tech World",
+    "floor": "First Floor",
+    "category": "Electronics",
+    "description": "Mobiles, laptops and accessories",
+    "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c"
+  },
+  {
+    "shopName": "Style Hub",
+    "floor": "Second Floor",
+    "category": "Fashion",
+    "description": "Trendy clothing for men and women",
+    "image": "https://images.unsplash.com/photo-1521334884684-d80222895322"
+  },
+  {
+    "shopName": "Footwear Zone",
+    "floor": "First Floor",
+    "category": "Footwear",
+    "description": "Casual, formal and sports shoes",
+    "image": "https://images.unsplash.com/photo-1528701800489-20be3c61c59a"
+  },
+  {
+    "shopName": "Home Essentials",
+    "floor": "Ground Floor",
+    "category": "Home & Kitchen",
+    "description": "Kitchen and household products",
+    "image": "https://images.unsplash.com/photo-1556911220-bff31c812dba"
+  },
+  {
+    "shopName": "Book Haven",
+    "floor": "Second Floor",
+    "category": "Books",
+    "description": "Academic and general books",
+    "image": "https://images.unsplash.com/photo-1512820790803-83ca734da794"
+  },
+  {
+    "shopName": "Toy Planet",
+    "floor": "Third Floor",
+    "category": "Toys",
+    "description": "Toys and games for kids",
+    "image": "https://images.unsplash.com/photo-1607082349566-1870d1d89a5e"
+  },
+  {
+    "shopName": "Beauty Bliss",
+    "floor": "First Floor",
+    "category": "Cosmetics",
+    "description": "Skincare and beauty products",
+    "image": "https://images.unsplash.com/photo-1596462502278-27bfdc403348"
+  },
+  {
+    "shopName": "Sports Arena",
+    "floor": "Third Floor",
+    "category": "Sports",
+    "description": "Sportswear and fitness equipment",
+    "image": "https://images.unsplash.com/photo-1517649763962-0c623066013b"
+  },
+  {
+    "shopName": "Watch Gallery",
+    "floor": "Second Floor",
+    "category": "Accessories",
+    "description": "Luxury and casual watches",
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30"
+  },
+  {
+    "shopName": "Mobile Hub",
+    "floor": "First Floor",
+    "category": "Electronics",
+    "description": "Smartphones and accessories",
+    "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
+  },
+  {
+    "shopName": "Gadget Store",
+    "floor": "Second Floor",
+    "category": "Electronics",
+    "description": "Smart gadgets and devices",
+    "image": "https://images.unsplash.com/photo-1498049794561-7780e7231661"
+  },
+  {
+    "shopName": "Kids Wear",
+    "floor": "Third Floor",
+    "category": "Fashion",
+    "description": "Clothing for kids",
+    "image": "https://images.unsplash.com/photo-1542060748-10c28b62716e"
+  },
+  {
+    "shopName": "Optical Point",
+    "floor": "Second Floor",
+    "category": "Accessories",
+    "description": "Eyewear and sunglasses",
+    "image": "https://images.unsplash.com/photo-1511499767150-a48a237f0083"
+  },
+  {
+    "shopName": "Furniture House",
+    "floor": "Ground Floor",
+    "category": "Furniture",
+    "description": "Modern home furniture",
+    "image": "https://images.unsplash.com/photo-1505691938895-1758d7feb511"
+  },
+  {
+    "shopName": "Bakery Delight",
+    "floor": "Ground Floor",
+    "category": "Food",
+    "description": "Fresh bakery items",
+    "image": "https://images.unsplash.com/photo-1541599540903-216a46ca1dc0"
+  },
+  {
+    "shopName": "Coffee Corner",
+    "floor": "Ground Floor",
+    "category": "Food",
+    "description": "Coffee and snacks",
+    "image": "https://images.unsplash.com/photo-1509042239860-f550ce710b93"
+  },
+  {
+    "shopName": "Jewellery Palace",
+    "floor": "Second Floor",
+    "category": "Jewellery",
+    "description": "Gold and diamond jewellery",
+    "image": "https://images.unsplash.com/photo-1519741497674-611481863552"
+  },
+  {
+    "shopName": "Pet World",
+    "floor": "Third Floor",
+    "category": "Pets",
+    "description": "Pet food and accessories",
+    "image": "https://images.unsplash.com/photo-1548199973-03cce0bbc87b"
+  },
+  {
+    "shopName": "Music Store",
+    "floor": "Second Floor",
+    "category": "Music",
+    "description": "Musical instruments",
+    "image": "https://images.unsplash.com/photo-1511379938547-c1f69419868d"
+  }
+]
+
+}

@@ -1,0 +1,310 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+
+</head>
+<body>
+
+<!-- Top Banner -->
+<!-- <header class="top-banner">
+  <div class="logo">SUPER MALL</div>
+  <nav class="menu">
+    <a href="#shops">Shops</a>
+    <a href="#offers">Offers</a>
+    <a href="#products">Products</a>
+    <button class="user-btn" onclick="userLogin()">User Login</button>
+    <button class="admin-btn" onclick="adminLogin()">Admin Login</button>
+  </nav>
+</header>
+
+<!-- Home Showcase -->
+<!-- <section class="home-showcase" id="products">
+  <h1>Explore Products</h1>
+  <div id="productList" class="icon-container"></div>
+</section>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDuvXzVBVu6h3zVBVu6h3zabdiMBhIqcwM_X5LFbLo",
+    authDomain: "YOUR_API_KEY",
+    projectId: "YOUR_API_KEY",
+    storageBucket: "YOUR_API_KEY",
+    messagingSenderId: "YOUR_API_KEY",
+    appId: "YOUR_API_KEY"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  console.log("Firebase connected successfully");
+
+// Wrap Firestore fetch inside function to avoid CORS block
+  async function loadHomeProducts() {
+    console.log("Fetching products from Firestore...");
+    const snap = await getDocs(collection(db, "products"));
+
+    document.getElementById("productList").innerHTML = snap.docs.map(d => `
+      <div class="icon-card">
+        <div class="icon">🛍</div>
+        <p>${d.data().productName}</p>
+      </div>
+    `).join("");
+
+    console.log("Products rendered on home");
+  }
+
+  window.userLogin = () => {
+    console.log("Redirecting to User login page");
+    window.location.href = "login.html";
+  };
+
+  window.adminLogin = () => {
+    console.log("Redirecting to Admin login page");
+    window.location.href = "admin-login.html";
+  };
+
+  window.logout = async () => {
+    console.log("Logout triggered");
+    await signOut(auth);
+    window.location.href = "index.html";
+  };
+
+// Call function on load
+  window.onload = () => {
+    loadHomeProducts();
+  };
+</script>
+
+
+
+</body>
+</html> --> 
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-banner">
+  <div class="logo">SUPER MALL</div>
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input
+      id="searchInput"
+      placeholder="Search products..."
+      type="text"
+      autocomplete="off"
+    />
+  </div>
+
+  <!-- Dynamic Menu -->
+  <nav class="menu" id="menuArea">
+    <!-- Filled based on auth state -->
+  </nav>
+</header>
+
+<!-- ================= HOME ================= -->
+<section class="home-showcase" id="products">
+  <h1>Explore Products</h1>
+  <div id="productList" class="icon-container">
+    <!-- Products rendered here -->
+  </div>
+</section>
+
+<!-- ================= FIREBASE & LOGIC ================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ================= FIREBASE INIT ================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  storageBucket: "YOUR_API_KEY",
+  messagingSenderId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+console.log("✅ Firebase connected");
+
+/* ================= AUTH-BASED MENU ================= */
+const menuArea = document.getElementById("menuArea");
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    renderUserMenu(user);
+  } else {
+    renderGuestMenu();
+  }
+});
+
+function renderGuestMenu() {
+  menuArea.innerHTML = `
+    <a href="javascript:void(0)" onclick="goToShops()">Shops</a>
+    <a href="javascript:void(0)" onclick="goToOffers()">Offers</a>
+    <a href="#products">Products</a>
+    <button class="user-btn" onclick="userLogin()">User Login</button>
+    <button class="admin-btn" onclick="adminLogin()">Admin Login</button>
+  `;
+}
+
+
+function renderUserMenu(user) {
+  const name = user.displayName || user.email.split("@")[0];
+
+  menuArea.innerHTML = `
+    <a href="javascript:void(0)" onclick="goToShops()">Shops</a>
+    <a href="javascript:void(0)" onclick="goToOffers()">Offers</a>
+    <a href="#products">Products</a>
+    <span class="user-name">👤 ${name}</span>
+    <button class="user-btn" onclick="openCart()">🛒 Cart</button>
+    <button class="admin-btn" onclick="logout()">Logout</button>
+  `;
+}
+
+
+/* ================= NAV ACTIONS ================= */
+window.userLogin = () => window.location.href = "login.html";
+window.adminLogin = () => window.location.href = "admin-login.html";
+
+window.logout = async () => {
+  await signOut(auth);
+  window.location.reload();
+};
+
+window.openCart = () => {
+  window.location.href = "cart.html";
+};
+
+
+window.goToShops = () => {
+  // Optional: remember where user came from
+  sessionStorage.setItem("fromPage", "index");
+  window.location.href = "shops.html";
+};
+
+window.goToOffers = () => {
+  sessionStorage.setItem("fromPage", "index");
+  window.location.href = "offers.html";
+};
+
+
+
+/* ================= PRODUCTS ================= */
+let PRODUCT_CACHE = [];
+
+async function loadHomeProducts() {
+  try {
+    document.getElementById("productList").innerHTML =
+      "<p style='text-align:center; padding:2rem;'>Loading products...</p>";
+
+    const snap = await getDocs(collection(db, "products"));
+
+    PRODUCT_CACHE = snap.docs.map(doc => ({
+      docId: doc.id,
+      productName: doc.data().productName || "Unnamed Product",
+      thumbnail: doc.data().thumbnail || "https://via.placeholder.com/180?text=No+Image"
+    }));
+
+    if (PRODUCT_CACHE.length === 0) {
+      document.getElementById("productList").innerHTML =
+        "<p style='text-align:center; padding:2rem;'>No products available.</p>";
+      return;
+    }
+
+    renderProducts(PRODUCT_CACHE);
+  } catch (err) {
+    console.error(err);
+    document.getElementById("productList").innerHTML =
+      "<p style='text-align:center; color:red;'>Failed to load products.</p>";
+  }
+}
+
+function renderProducts(list) {
+  const container = document.getElementById("productList");
+
+  container.innerHTML = list.map(p => `
+    <div class="icon-card" onclick="openProduct('${p.docId}')">
+      <img
+        src="${p.thumbnail}"
+        class="menu-icon-img"
+        alt="${p.productName}"
+        loading="lazy"
+      />
+      <p>${p.productName}</p>
+    </div>
+  `).join("");
+}
+
+/* ================= PRODUCT NAVIGATION ================= */
+window.openProduct = (id) => {
+  window.location.href = "product-details.html?id=" + id;
+};
+
+/* ================= SEARCH ================= */
+function debounce(fn, delay = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+const performSearch = debounce(() => {
+  const text = searchInput.value.toLowerCase().trim();
+
+  if (!text) {
+    renderProducts(PRODUCT_CACHE);
+    return;
+  }
+
+  const results = PRODUCT_CACHE.filter(p =>
+    p.productName.toLowerCase().includes(text)
+  );
+
+  renderProducts(results);
+});
+
+
+const adminReturn = sessionStorage.getItem("ADMIN_RETURN");
+if (adminReturn) {
+  window.goBack = () => location.href = adminReturn;
+}
+
+
+/* ================= INIT ================= */
+window.addEventListener("load", async () => {
+  await loadHomeProducts();
+  searchInput.addEventListener("input", performSearch);
+});
+</script>
+
+</body>
+</html>
+
+

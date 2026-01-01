@@ -1,0 +1,108 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>User Login - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- <script src="js/firebase.js" type="module"></script> -->
+  <!-- <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+
+</head>
+<body>
+
+<div class="login-box">
+  <h1>User Login</h1>
+  <input id="userEmail" placeholder="Enter Email" />
+  <input id="userPassword" type="password" placeholder="Enter Password" />
+  <button onclick="userLogin()">Login</button>
+</div>
+
+<script type="module">
+  import { auth } from "./js/firebase.js";
+  import { signInWithEmailAndPassword } from "firebase/auth";
+
+  window.userLogin = () => {
+    const email = document.getElementById("userEmail").value;
+    const pwd = document.getElementById("userPassword").value;
+    console.log("User login attempt:", email);
+
+    signInWithEmailAndPassword(auth, email, pwd)
+      .then(() => {
+        console.log("User login success");
+        location.href = "index.html";
+      })
+      .catch(err => console.log("User login failed:", err.message));
+  };
+</script>
+
+</body>
+</html>  -->
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>User Login - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">SUPER MALL</div>
+</header>
+
+<div class="login-box">
+  <h1>User Login</h1>
+  <input id="userEmail" placeholder="Enter Email" />
+  <input id="userPassword" type="password" placeholder="Enter Password" />
+  <button class="user-btn" onclick="userLogin()">Login</button>
+  <p class="hint-text">Access your mall dashboard securely</p>
+</div>
+
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_API_KEY",
+    projectId: "YOUR_API_KEY",
+    storageBucket: "YOUR_API_KEY",
+    messagingSenderId: "YOUR_API_KEY",
+    appId: "YOUR_API_KEY"
+  };
+
+  initializeApp(firebaseConfig);
+  const auth = getAuth();
+
+  window.userLogin = () => {
+    const email = document.getElementById("userEmail").value.trim();
+    const pwd = document.getElementById("userPassword").value.trim();
+
+    console.log("User login attempt:", email);
+
+    signInWithEmailAndPassword(auth, email, pwd)
+      .then(() => {
+        console.log("User login success");
+
+        // 🔥 IMPORTANT FIX: redirect back to previous page if exists
+        const redirectUrl = localStorage.getItem("redirectAfterLogin");
+        localStorage.removeItem("redirectAfterLogin");
+
+        window.location.href = redirectUrl || "index.html";
+      })
+      .catch(err => {
+        console.error("User login failed:", err.message);
+        alert("Login failed: " + err.message);
+      });
+  };
+</script>
+
+
+</body>
+</html>

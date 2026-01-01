@@ -1,0 +1,46 @@
+{
+    "offers" : [
+  { "offerShop": "Fresh Mart", "offerText": "Flat 20% off on vegetables", "category": "Groceries", "validTill": "2025-12-31" },
+  { "offerShop": "Fresh Mart", "offerText": "Buy 2 Get 1 on fruits", "category": "Groceries", "validTill": "2025-11-30" },
+
+  { "offerShop": "Tech World", "offerText": "Up to 15% off on mobiles", "category": "Electronics", "validTill": "2025-11-30" },
+  { "offerShop": "Tech World", "offerText": "Laptop accessories at 20% off", "category": "Electronics", "validTill": "2025-12-10" },
+
+  { "offerShop": "Style Hub", "offerText": "Buy 1 Get 1 Free on apparel", "category": "Fashion", "validTill": "2025-10-15" },
+  { "offerShop": "Style Hub", "offerText": "Flat 30% off on winter wear", "category": "Fashion", "validTill": "2025-12-01" },
+
+  { "offerShop": "Footwear Zone", "offerText": "30% off on sports shoes", "category": "Footwear", "validTill": "2025-11-10" },
+  { "offerShop": "Footwear Zone", "offerText": "Buy 1 Get 50% off on second pair", "category": "Footwear", "validTill": "2025-12-05" },
+
+  { "offerShop": "Home Essentials", "offerText": "25% off on kitchen items", "category": "Home & Kitchen", "validTill": "2025-12-05" },
+  { "offerShop": "Home Essentials", "offerText": "Festive combo discounts", "category": "Home & Kitchen", "validTill": "2025-11-20" },
+
+  { "offerShop": "Book Haven", "offerText": "₹200 off on textbooks", "category": "Books", "validTill": "2025-09-30" },
+  { "offerShop": "Book Haven", "offerText": "Buy 3 Get 1 Free on novels", "category": "Books", "validTill": "2025-10-31" },
+
+  { "offerShop": "Toy Planet", "offerText": "Up to 40% off on toys", "category": "Toys", "validTill": "2025-10-25" },
+  { "offerShop": "Toy Planet", "offerText": "Educational toys at 30% off", "category": "Toys", "validTill": "2025-11-15" },
+
+  { "offerShop": "Beauty Bliss", "offerText": "Buy 2 Get 1 Free on cosmetics", "category": "Cosmetics", "validTill": "2025-11-20" },
+  { "offerShop": "Beauty Bliss", "offerText": "Flat 25% off on skincare", "category": "Cosmetics", "validTill": "2025-12-01" },
+
+  { "offerShop": "Sports Arena", "offerText": "20% off on gym equipment", "category": "Sports", "validTill": "2025-12-15" },
+  { "offerShop": "Sports Arena", "offerText": "Running shoes at 30% off", "category": "Sports", "validTill": "2025-11-25" },
+
+  { "offerShop": "Watch Gallery", "offerText": "10% off on luxury watches", "category": "Accessories", "validTill": "2025-11-05" },
+  { "offerShop": "Watch Gallery", "offerText": "Festive watch sale", "category": "Accessories", "validTill": "2025-12-20" },
+
+  { "offerShop": "Mobile Hub", "offerText": "Exchange offers on smartphones", "category": "Electronics", "validTill": "2025-11-30" },
+  { "offerShop": "Mobile Hub", "offerText": "Accessories at 20% off", "category": "Electronics", "validTill": "2025-12-10" },
+
+  { "offerShop": "Gadget Store", "offerText": "Smart gadgets at 25% off", "category": "Electronics", "validTill": "2025-12-05" },
+  { "offerShop": "Gadget Store", "offerText": "Buy gadgets & get freebies", "category": "Electronics", "validTill": "2025-11-25" },
+
+  { "offerShop": "Bakery Delight", "offerText": "Buy 2 Get 1 on pastries", "category": "Food", "validTill": "2025-10-20" },
+  { "offerShop": "Coffee Corner", "offerText": "Free cookie with coffee", "category": "Food", "validTill": "2025-10-31" },
+
+  { "offerShop": "Jewellery Palace", "offerText": "Making charges waived", "category": "Jewellery", "validTill": "2025-12-31" },
+  { "offerShop": "Pet World", "offerText": "20% off on pet food", "category": "Pets", "validTill": "2025-11-30" },
+  { "offerShop": "Music Store", "offerText": "10% off on instruments", "category": "Music", "validTill": "2025-12-15" }
+]
+}

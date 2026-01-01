@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shops - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">SUPER MALL</div>
+  <button class="user-btn" onclick="goHome()">🏠 Home</button>
+</header>
+
+<section class="home-showcase">
+  <h1>Available Shops</h1>
+  <div id="shopList" class="icon-container"></div>
+</section>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, getDocs, collection } from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* Firebase config (same as index.html) */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  storageBucket: "YOUR_API_KEY",
+  messagingSenderId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const shopList = document.getElementById("shopList");
+
+/* Auth awareness */
+onAuthStateChanged(auth, (user) => {
+  console.log(user ? "Logged in" : "Guest");
+});
+
+/* Load shops */
+async function loadShops() {
+  shopList.innerHTML = "<p>Loading shops...</p>";
+
+  const snap = await getDocs(collection(db, "shops"));
+
+  if (snap.empty) {
+    shopList.innerHTML = "<p>No shops available.</p>";
+    return;
+  }
+
+  shopList.innerHTML = snap.docs.map(doc => {
+    const s = doc.data();
+    return `
+      <div class="icon-card">
+        <p><strong>${s.shopName}</strong></p>
+        <p>${s.location || ""}</p>
+        <p>Floor: ${s.floor || "-"}</p>
+      </div>
+    `;
+  }).join("");
+}
+
+loadShops();
+
+const adminReturn = sessionStorage.getItem("ADMIN_RETURN");
+if (adminReturn) {
+  window.goBack = () => location.href = adminReturn;
+}
+
+
+window.goHome = () => window.location.href = "index.html";
+</script>
+
+</body>
+</html>

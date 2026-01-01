@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Seed Offers - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">SUPER MALL OFFERS SEEDER</div>
+</header>
+
+<div class="home-showcase">
+  <h2>Seeding offers into Firestore...</h2>
+
+  <div
+    id="statusText"
+    style="margin-top:20px; font-size:1.2rem; opacity:0.85;"
+  >
+    Waiting for admin authentication...
+  </div>
+
+
+<!-- Progress Bar Wrapper -->
+<div
+  id="progressWrapper"
+  style="
+    margin-top: 25px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    display: none;
+  "
+>
+  <div
+    id="progressContainer"
+    style="
+      width: 420px;
+      height: 16px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.4);
+    "
+  >
+    <div
+      id="progressBar"
+      style="
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #00e5ff, #00ff9c);
+        transition: width 0.25s ease;
+        border-radius: 999px;
+      "
+    ></div>
+  </div>
+</div>
+
+<!-- Progress Percentage -->
+<div
+  id="progressPercent"
+  style="
+    margin-top: 8px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+    display: none;
+  "
+>
+  0%
+</div>
+
+
+
+
+
+
+
+  <button
+    id="backBtn"
+    class="admin-btn"
+    style="display:none; margin-top:30px;"
+    onclick="goBackToAdmin()"
+  >
+    ⬅ Back to Admin
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDoc,
+  setDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ================= FIREBASE INIT ================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const statusText = document.getElementById("statusText");
+const backBtn = document.getElementById("backBtn");
+
+const progressWrapper = document.getElementById("progressWrapper");
+const progressContainer = document.getElementById("progressContainer");
+const progressBar = document.getElementById("progressBar");
+const progressPercent = document.getElementById("progressPercent");
+
+
+/* ================= SEED LOGIC ================= */
+async function seedOffers() {
+  try {
+    console.log("🔍 Checking offer seed status...");
+    statusText.textContent = "Checking seed status...";
+
+    const statusRef = doc(db, "seed_status", "offers");
+    const statusSnap = await getDoc(statusRef);
+
+    if (statusSnap.exists()) {
+      console.warn("⚠️ Offers already seeded.");
+      statusText.textContent = "⚠️ Offers already seeded.";
+      backBtn.style.display = "inline-block";
+      return;
+    }
+
+    console.log("📦 Fetching offers.json...");
+    statusText.textContent = "Fetching offers.json...";
+
+    const res = await fetch("./data/offers.json");
+    if (!res.ok) {
+      throw new Error("Failed to fetch offers.json");
+    }
+
+    const data = await res.json();
+    const offers = Array.isArray(data) ? data : data.offers;
+
+    console.log(`📊 ${offers.length} offers found.`);
+    statusText.textContent = "Seeding started. Check console for progress...";
+
+    let count = 0;
+
+    for (const o of offers) {
+      count++;
+
+      await addDoc(collection(db, "offers"), {
+        offerShop: o.offerShop || "",
+        offerText: o.offerText || "",
+        validTill: o.validTill || "",
+        image: o.image || ""
+      });
+
+        progressWrapper.style.display = "flex";
+        progressPercent.style.display = "block";
+
+        const percent = Math.round((count / offers.length) * 100);
+        progressBar.style.width = percent + "%";
+        progressPercent.textContent = percent + "%";
+
+
+      console.log(
+        `✅ (${count}/${offers.length}) Seeded offer for: ${o.offerShop || "Unknown Shop"}`
+      );
+    }
+
+    await setDoc(statusRef, {
+      seeded: true,
+      seededAt: new Date()
+    });
+
+    console.log("🎉 Offer seeding completed successfully");
+    statusText.textContent = `✅ Offers seeded successfully (${offers.length})`;
+    backBtn.style.display = "inline-block";
+    progressBar.style.width = "100%";
+    progressPercent.textContent = "100%";
+
+
+  } catch (err) {
+    console.error("❌ OFFER SEED ERROR:", err);
+    statusText.textContent = "❌ Error occurred. Check console.";
+    backBtn.style.display = "inline-block";
+  }
+}
+
+/* ================= AUTH GUARD ================= */
+let authChecked = false;
+
+onAuthStateChanged(auth, user => {
+  if (authChecked) return;
+  authChecked = true;
+
+  if (!user) {
+    console.warn("❌ No admin session found");
+    statusText.textContent = "❌ Admin login required";
+    setTimeout(() => {
+      window.location.href = "admin-login.html";
+    }, 1200);
+    return;
+  }
+
+  console.log("👤 Admin authenticated:", user.email);
+  statusText.textContent = "✅ Admin authenticated. Starting offer seeding...";
+  seedOffers();
+});
+
+
+/* ================= NAV ================= */
+window.goBackToAdmin = () => {
+  window.location.href = "admin.html";
+};
+</script>
+
+</body>
+</html>

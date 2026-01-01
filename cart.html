@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Cart - Super Mall</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="logo">SUPER MALL</div>
+</header>
+
+<div class="content-box">
+  <!-- 🔥 Continue Shopping uses browser history -->
+  <button class="user-btn" onclick="goBack()">← Continue Shopping</button>
+
+  <h2>Your Cart</h2>
+
+  <div id="cartItems"></div>
+  <div id="cartSummary" style="margin-top:20px;"></div>
+</div>
+
+<script>
+function goBack() {
+  // Go back to the page user came from (product or home)
+  window.history.back();
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ================= FIREBASE INIT ================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_API_KEY",
+  projectId: "YOUR_API_KEY",
+  storageBucket: "YOUR_API_KEY",
+  messagingSenderId: "YOUR_API_KEY",
+  appId: "YOUR_API_KEY"
+};
+
+initializeApp(firebaseConfig);
+const auth = getAuth();
+
+/* ================= AUTH GUARD ================= */
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    // Save cart page so login can return here
+    localStorage.setItem("redirectAfterLogin", window.location.href);
+    alert("Please login to view your cart.");
+    window.location.href = "login.html";
+  } else {
+    renderCart();
+  }
+});
+
+/* ================= CART HELPERS ================= */
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function removeItem(index) {
+  const cart = getCart();
+  cart.splice(index, 1);
+  saveCart(cart);
+  renderCart();
+}
+
+/* ================= RENDER CART ================= */
+function renderCart() {
+  const cart = getCart();
+  const container = document.getElementById("cartItems");
+  const summary = document.getElementById("cartSummary");
+
+  if (cart.length === 0) {
+    container.innerHTML = "<p>Your cart is empty.</p>";
+    summary.innerHTML = "";
+    return;
+  }
+
+  let total = 0;
+
+  container.innerHTML = cart.map((item, index) => {
+    total += item.price * item.qty;
+
+    return `
+      <div class="detail-card" style="margin-bottom:15px;">
+        <h3>${item.name}</h3>
+        <p>Price: ₹${item.price}</p>
+        <p>Quantity: ${item.qty}</p>
+        <button class="danger-btn" onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+  }).join("");
+
+  summary.innerHTML = `
+    <h3>Total Amount: ₹${total}</h3>
+    <button class="admin-btn" onclick="checkout()">Proceed to Checkout</button>
+  `;
+}
+
+/* ================= CHECKOUT ================= */
+window.checkout = () => {
+  window.location.href = "checkout.html";
+};
+
+/* ================= GLOBALS ================= */
+window.removeItem = removeItem;
+</script>
+
+</body>
+</html>
